@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_lab4.ui.theme
+package com.example.a212764_aniqah_drnazatul_project1.ui.theme
 
 import android.app.Activity
 import android.os.Build
@@ -76,7 +76,7 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun A212764_Aniqah_DrNazatul_Lab4Theme(
+fun A212764_Aniqah_DrNazatul_Project1Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit

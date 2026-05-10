@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_lab4
+package com.example.a212764_aniqah_drnazatul_project1
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,6 +8,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,14 +36,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.a212764_aniqah_drnazatul_lab4.ui.theme.A212764_Aniqah_DrNazatul_Lab4Theme
+import com.example.a212764_aniqah_drnazatul_project1.ui.theme.A212764_Aniqah_DrNazatul_Project1Theme
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            A212764_Aniqah_DrNazatul_Lab4Theme {
+            A212764_Aniqah_DrNazatul_Project1Theme {
                 val viewModel: TrailViewModel = viewModel()
                 val navController = rememberNavController()
 
@@ -62,38 +63,170 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(navController: NavHostController, viewModel: TrailViewModel) {
     NavHost(navController = navController, startDestination = "home") {
-        composable("home") { HomeScreen(navController, viewModel) } //homescreen
-        composable("details") { DetailScreen(navController, viewModel.selectedTrail.value) } //detail page
-        composable("profile") { ProfileScreen() } // profile page
+
+        // 1. Home Screen (Explore)
+        composable("home") { HomeScreen(navController, viewModel) }
+
+        // 2. Detail Screen (Item Detail)
+        composable("details") {
+            DetailScreen(
+                navController = navController,
+                trail = viewModel.selectedTrail.value,
+                viewModel = viewModel
+            )
+        }
+        // 3. Saved Screen (Koleksi Favorite)
         composable("saved") { SavedScreen(navController, viewModel) }
-        composable("map") { Text("Map Screen") }
-        composable("activity") { Text("Activity Screen") }
+        // 4. Weather screen
+        composable("weather") { WeatherScreen() }
+        // 5. Activity Screen
+        composable("activity") { ActivityScreen(viewModel) }
+        // 6. Review Screen
+        composable("reviews_write") {
+            ReviewScreen(
+                navController = navController,
+                trail = viewModel.selectedTrail.value,
+                viewModel = viewModel,
+                isReadOnly = false
+            )
+        }
+        //7. Navigation Screen
+        composable("navigation_screen") {
+            NavigationScreen(
+                navController = navController,
+                trail = viewModel.selectedTrail.value
+            )
+        }
+        // 8. Profile Screen (User Profile)
+        composable("profile") { ProfileScreen() }
     }
 }
 @Composable
 fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
     var searchText by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Text("TrailFinder", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(16.dp))
-            SearchBar(text = searchText, onTextChange = { searchText = it })
-            Spacer(modifier = Modifier.height(16.dp))
-            CategoryChips()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 16.dp) // Padding atas bawah sahaja
+    ) {
+        // --- HEADER SECTION ---
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(
+                "TrailFinder",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                "Explore the beauty of nature",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(20.dp))
-            Text("Recommended for you", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(12.dp))
+            SearchBar(text = searchText, onTextChange = { searchText = it })
+            Spacer(modifier = Modifier.height(20.dp))
+            CategoryChips()
+        }
 
-            // LOOP SEMUA TRAIL KAT SINI
+        Spacer(modifier = Modifier.height(30.dp))
+
+        // --- 1. NEARBY SECTION ---
+        Text(
+            "Nearby Trails",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        val nearbyScrollState = rememberScrollState()
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(nearbyScrollState)
+        ) {
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // KITA TAPIS KAT SINI: Hanya ambil UKM Loop & MPKJ Kajang
+            viewModel.allTrails.filter {
+                it.title == "UKM Loop" || it.title == "MPKj Sports Complex"
+            }.forEach { trail ->
+                NearbyCard(trail, navController, viewModel)
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+        }
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        // --- 2. RECOMMENDED SECTION (VERTICAL LIST) ---
+        Text(
+            "Recommended for you",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             viewModel.allTrails
                 .filter { it.title.lowercase().contains(searchText.lowercase()) }
                 .forEach { trailItem ->
                     TrailFullCard(trail = trailItem, navController = navController, viewModel = viewModel)
                 }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+// --- CARD BARU UNTUK NEARBY (Kecil sikit & Swipe-able) ---
+@Composable
+fun NearbyCard(trail: Trail, navController: NavController, viewModel: TrailViewModel) {
+    Card(
+        modifier = Modifier
+            .width(280.dp) // Set lebar tetap supaya nampak kad
+            .height(220.dp),
+        shape = RoundedCornerShape(20.dp),
+        onClick = {
+            viewModel.selectedTrail.value = trail
+            navController.navigate("details")
+        }
+    ) {
+        Box {
+            Image(
+                painter = painterResource(id = trail.imageRes),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            // Gradient overlay biar text nampak
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
+                            startY = 300f
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(16.dp)
+            ) {
+                Text(trail.title, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                    Text(trail.location, color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
+}
 
 
 @Composable
@@ -122,38 +255,62 @@ fun SearchBar(text: String, onTextChange: (String) -> Unit) {
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryChips() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        ChipItem("Biking", R.drawable.biking)
-        ChipItem("Running", R.drawable.running)
-        ChipItem("Hiking", R.drawable.hiking)
-    }
-}
+    // Kita kategorikan ikut "Difficulty" dan "Status"
+    val categories = listOf(
+        Triple("Easy", Icons.Default.SentimentSatisfied, MaterialTheme.colorScheme.tertiary),
+        Triple("Moderate", Icons.Default.SentimentNeutral, MaterialTheme.colorScheme.secondary),
+        Triple("Hard", Icons.Default.SentimentVeryDissatisfied, MaterialTheme.colorScheme.error),
+        Triple("Trending", Icons.Default.Whatshot, MaterialTheme.colorScheme.primary),
+        Triple("Top Rated", Icons.Default.Star, MaterialTheme.colorScheme.primary),
+        Triple("New", Icons.Default.FiberNew, MaterialTheme.colorScheme.primary)
+    )
 
-@Composable
-fun ChipItem(text: String, iconRes: Int) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Image(
-            painter = painterResource(id = iconRes),
-            contentDescription = null,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
+        // Tambah sikit padding depan supaya chip tak rapat ke tepi skrin bila skrol
+        Spacer(modifier = Modifier.width(4.dp))
 
-        Text(text, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        categories.forEach { (label, icon, themeColor) ->
+            FilterChip(
+                selected = false,
+                onClick = { /* Handle Filter */ },
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = themeColor // Guna warna dari colorScheme
+                    )
+                },
+                shape = RoundedCornerShape(12.dp),
+                border = FilterChipDefaults.filterChipBorder(
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    enabled = true,
+                    selected = false
+                ),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    labelColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.width(16.dp))
     }
 }
-
 @Composable
 fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailViewModel) {
     var expanded by remember { mutableStateOf(false) }
@@ -236,6 +393,7 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = {
+                            // UPDATE NI: Bagitahu ViewModel trail mana yang dipilih
                             viewModel.selectedTrail.value = trail
                             navController.navigate("details")
                         },
@@ -268,75 +426,56 @@ fun InfoItem(label: String, value: String) {
 
 @Composable
 fun BottomNavBar(navController: NavController) {
-    // 1. Ambil route semasa dari NavController
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
+    // Gunakan Triple (Label, Icon, Route) supaya kod lebih bersih
     val navItems = listOf(
-        "Explore" to Icons.Default.Search,
-        "Saved" to Icons.Default.Favorite,
-        "Map" to Icons.Default.LocationOn,
-        "Activity" to Icons.Default.List,
-        "Profile" to Icons.Default.Person
+        Triple("Explore", Icons.Default.Search, "home"),
+        Triple("Saved", Icons.Default.Favorite, "saved"),
+        Triple("Weather", Icons.Default.Cloud, "weather"),
+        Triple("Activity", Icons.Default.List, "activity"),
+        Triple("Profile", Icons.Default.Person, "profile")
     )
 
-    // 2. Mapping: Sini kunci dia. Hanya route yang ada dalam NavHost akan berfungsi
-    // Kalau belum buat screen "saved", "map", "activity", buat sementara letak "home"
-    val routes = listOf("home", "saved", "map", "activity", "profile")
-
     NavigationBar(
+        // Guna warna dari MaterialTheme secara dinamik
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 8.dp
     ) {
-        navItems.forEachIndexed { index, item ->
-            val route = routes[index]
-
+        navItems.forEach { (label, icon, route) ->
             NavigationBarItem(
-                // 3. Highlight icon berdasarkan route sebenar, bukan index
                 selected = currentRoute == route,
                 onClick = {
-                    // Hanya navigate kalau route tu wujud
-                    if (route != "none") {
-                        navController.navigate(route) {
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                    navController.navigate(route) {
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 },
                 label = {
                     Text(
-                        text = item.first,
+                        text = label,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (currentRoute == route) FontWeight.Bold else FontWeight.Normal
                     )
                 },
                 icon = {
                     Icon(
-                        imageVector = item.second,
-                        contentDescription = item.first,
+                        imageVector = icon,
+                        contentDescription = label,
                         modifier = Modifier.size(24.dp)
                     )
                 },
+                // Semua warna ditarik dari MaterialTheme scheme
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = Color.Gray,
-                    unselectedTextColor = Color.Gray,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                 )
             )
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun HomePreview() {
-//    A212764_Aniqah_DrNazatul_Lab4Theme {
-//        // Preview perlukan mock setup supaya tak crash
-//        val dummyVm = TrailViewModel()
-//        val dummyNav = rememberNavController()
-//        HomeScreen(dummyNav, dummyVm)
-//    }
-//}

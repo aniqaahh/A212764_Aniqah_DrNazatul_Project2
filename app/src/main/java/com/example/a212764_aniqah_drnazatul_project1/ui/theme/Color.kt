@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_lab4.ui.theme
+package com.example.a212764_aniqah_drnazatul_project1.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
