@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5
 
 import org.junit.Test
 

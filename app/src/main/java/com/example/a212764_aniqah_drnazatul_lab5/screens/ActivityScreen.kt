@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,8 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.a212764_aniqah_drnazatul_lab5.data.TrailViewModel
 
 @Composable
 fun ActivityScreen(viewModel: TrailViewModel) {
@@ -58,7 +60,7 @@ fun ActivityScreen(viewModel: TrailViewModel) {
 }
 
 @Composable
-fun StatCard(title: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+fun StatCard(title: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)

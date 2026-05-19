@@ -1,10 +1,8 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5.screens
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -12,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -21,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.a212764_aniqah_drnazatul_lab5.data.Trail
 
 @Composable
 fun NavigationScreen(navController: NavController, trail: Trail?) {
@@ -68,26 +66,6 @@ fun NavigationScreen(navController: NavController, trail: Trail?) {
                 }
             }
         }
-
-//        // 3. GPS BLUE DOT (Simulasi lokasi user)
-//        Box(
-//            modifier = Modifier.align(Alignment.Center).size(60.dp),
-//            contentAlignment = Alignment.Center
-//        ) {
-//            // Lingkaran luar yang berkelip
-//            Surface(
-//                modifier = Modifier.size(40.dp * alpha),
-//                shape = CircleShape,
-//                color = Color(0xFF2196F3).copy(alpha = 0.4f)
-//            ) {}
-//            // Titik biru tengah
-//            Surface(
-//                modifier = Modifier.size(16.dp),
-//                shape = CircleShape,
-//                color = Color(0xFF2196F3),
-//                border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
-//            ) {}
-//        }
 
         // 4. BOTTOM STATS PANEL
         Surface(

@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5.data
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -25,5 +25,5 @@ data class Trail(
     val imageRes: Int,
     val mapRes: Int,
     val isSaved: MutableState<Boolean> = mutableStateOf(false),
-    val reviews: SnapshotStateList<Review> = mutableStateListOf()
+    val reviews: SnapshotStateList<Review> = mutableStateListOf()// to know which trail to review
 )

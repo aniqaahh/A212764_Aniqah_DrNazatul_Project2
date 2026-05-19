@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,9 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.a212764_aniqah_drnazatul_lab5.TrailFullCard
+import com.example.a212764_aniqah_drnazatul_lab5.data.TrailViewModel
 
 @Composable
 fun SavedScreen(navController: NavController, viewModel: TrailViewModel) {
@@ -90,7 +93,7 @@ fun SavedScreen(navController: NavController, viewModel: TrailViewModel) {
                         text = "Start exploring and save your \nfavorite hiking spots!",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        textAlign = TextAlign.Center
                     )
                 }
             }

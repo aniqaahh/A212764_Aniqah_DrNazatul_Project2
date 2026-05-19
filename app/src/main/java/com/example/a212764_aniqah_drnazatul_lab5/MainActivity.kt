@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,33 +21,43 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController // PENTING
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.a212764_aniqah_drnazatul_project1.ui.theme.A212764_Aniqah_DrNazatul_Project1Theme
-
+import com.example.a212764_aniqah_drnazatul_lab5.data.Trail
+import com.example.a212764_aniqah_drnazatul_lab5.data.TrailDatabase
+import com.example.a212764_aniqah_drnazatul_lab5.data.TrailRepository
+import com.example.a212764_aniqah_drnazatul_lab5.data.TrailViewModel
+import com.example.a212764_aniqah_drnazatul_lab5.screens.ActivityScreen
+import com.example.a212764_aniqah_drnazatul_lab5.screens.DetailScreen
+import com.example.a212764_aniqah_drnazatul_lab5.screens.NavigationScreen
+import com.example.a212764_aniqah_drnazatul_lab5.screens.ProfileScreen
+import com.example.a212764_aniqah_drnazatul_lab5.screens.ReviewScreen
+import com.example.a212764_aniqah_drnazatul_lab5.screens.SavedScreen
+import com.example.a212764_aniqah_drnazatul_lab5.screens.WeatherScreen
+import com.example.a212764_aniqah_drnazatul_lab5.ui.theme.A212764_Aniqah_DrNazatul_Lab5Theme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val database = TrailDatabase.getDatabase(applicationContext)
+        val repository = TrailRepository(database.reviewDao())
+        val viewModel = TrailViewModel(repository)
+
         setContent {
-            A212764_Aniqah_DrNazatul_Project1Theme {
-                val viewModel: TrailViewModel = viewModel()
+            A212764_Aniqah_DrNazatul_Lab5Theme {
                 val navController = rememberNavController()
 
-                // Scaffold diletak di sini (ROOT)
                 Scaffold(
                     bottomBar = { BottomNavBar(navController) }
                 ) { innerPadding ->
@@ -63,11 +73,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(navController: NavHostController, viewModel: TrailViewModel) {
     NavHost(navController = navController, startDestination = "home") {
-
-        // 1. Home Screen (Explore)
         composable("home") { HomeScreen(navController, viewModel) }
 
-        // 2. Detail Screen (Item Detail)
         composable("details") {
             DetailScreen(
                 navController = navController,
@@ -75,32 +82,28 @@ fun AppNavigation(navController: NavHostController, viewModel: TrailViewModel) {
                 viewModel = viewModel
             )
         }
-        // 3. Saved Screen (Koleksi Favorite)
         composable("saved") { SavedScreen(navController, viewModel) }
-        // 4. Weather screen
         composable("weather") { WeatherScreen() }
-        // 5. Activity Screen
         composable("activity") { ActivityScreen(viewModel) }
-        // 6. Review Screen
+
         composable("reviews_write") {
             ReviewScreen(
                 navController = navController,
-                trail = viewModel.selectedTrail.value,
+                trailId = viewModel.selectedTrail.value?.id ?: 1,
                 viewModel = viewModel,
                 isReadOnly = false
             )
         }
-        //7. Navigation Screen
         composable("navigation_screen") {
             NavigationScreen(
                 navController = navController,
                 trail = viewModel.selectedTrail.value
             )
         }
-        // 8. Profile Screen (User Profile)
         composable("profile") { ProfileScreen() }
     }
 }
+
 @Composable
 fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
     var searchText by remember { mutableStateOf("") }
@@ -109,9 +112,8 @@ fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp) // Padding atas bawah sahaja
+            .padding(vertical = 16.dp)
     ) {
-        // --- HEADER SECTION ---
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(
                 "TrailFinder",
@@ -132,7 +134,6 @@ fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        // --- 1. NEARBY SECTION ---
         Text(
             "Nearby Trails",
             style = MaterialTheme.typography.titleLarge,
@@ -148,7 +149,6 @@ fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
         ) {
             Spacer(modifier = Modifier.width(16.dp))
 
-            // KITA TAPIS KAT SINI: Hanya ambil UKM Loop & MPKJ Kajang
             viewModel.allTrails.filter {
                 it.title == "UKM Loop" || it.title == "MPKj Sports Complex"
             }.forEach { trail ->
@@ -161,7 +161,6 @@ fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        // --- 2. RECOMMENDED SECTION (VERTICAL LIST) ---
         Text(
             "Recommended for you",
             style = MaterialTheme.typography.titleLarge,
@@ -182,12 +181,11 @@ fun HomeScreen(navController: NavController, viewModel: TrailViewModel) {
     }
 }
 
-// --- CARD BARU UNTUK NEARBY (Kecil sikit & Swipe-able) ---
 @Composable
 fun NearbyCard(trail: Trail, navController: NavController, viewModel: TrailViewModel) {
     Card(
         modifier = Modifier
-            .width(280.dp) // Set lebar tetap supaya nampak kad
+            .width(280.dp)
             .height(220.dp),
         shape = RoundedCornerShape(20.dp),
         onClick = {
@@ -202,7 +200,6 @@ fun NearbyCard(trail: Trail, navController: NavController, viewModel: TrailViewM
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
-            // Gradient overlay biar text nampak
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -227,7 +224,6 @@ fun NearbyCard(trail: Trail, navController: NavController, viewModel: TrailViewM
         }
     }
 }
-
 
 @Composable
 fun SearchBar(text: String, onTextChange: (String) -> Unit) {
@@ -258,7 +254,6 @@ fun SearchBar(text: String, onTextChange: (String) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryChips() {
-    // Kita kategorikan ikut "Difficulty" dan "Status"
     val categories = listOf(
         Triple("Easy", Icons.Default.SentimentSatisfied, MaterialTheme.colorScheme.tertiary),
         Triple("Moderate", Icons.Default.SentimentNeutral, MaterialTheme.colorScheme.secondary),
@@ -274,25 +269,19 @@ fun CategoryChips() {
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Tambah sikit padding depan supaya chip tak rapat ke tepi skrin bila skrol
         Spacer(modifier = Modifier.width(4.dp))
 
         categories.forEach { (label, icon, themeColor) ->
             FilterChip(
                 selected = false,
-                onClick = { /* Handle Filter */ },
-                label = {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                },
+                onClick = { },
+                label = { Text(text = label, style = MaterialTheme.typography.labelLarge) },
                 leadingIcon = {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
-                        tint = themeColor // Guna warna dari colorScheme
+                        tint = themeColor
                     )
                 },
                 shape = RoundedCornerShape(12.dp),
@@ -307,21 +296,19 @@ fun CategoryChips() {
                 )
             )
         }
-
         Spacer(modifier = Modifier.width(16.dp))
     }
 }
+
 @Composable
 fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailViewModel) {
     var expanded by remember { mutableStateOf(false) }
-
-    // Guna ni terus, tak payah remember lagi
     val isSaved by trail.isSaved
 
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp) // Tambah padding sikit bagi nampak cantik
+            .padding(vertical = 8.dp)
             .animateContentSize(animationSpec = tween(400)),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -330,7 +317,7 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
         Column {
             Box {
                 Image(
-                    painter = painterResource(id = trail.imageRes), // Guna trail.imageRes
+                    painter = painterResource(id = trail.imageRes),
                     contentDescription = null,
                     modifier = Modifier.height(180.dp).fillMaxWidth(),
                     contentScale = ContentScale.Crop
@@ -342,9 +329,7 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
                         .padding(8.dp)
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
                 ) {
-                    IconButton(onClick = {
-                        trail.isSaved.value = !trail.isSaved.value
-                    }) {
+                    IconButton(onClick = { trail.isSaved.value = !trail.isSaved.value }) {
                         Icon(
                             imageVector = if (isSaved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = null,
@@ -368,6 +353,7 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
                         Text(trail.location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(
+                        // BETULKAN: Tukar .level jadi .difficulty
                         color = when (trail.level) {
                             "Hard" -> MaterialTheme.colorScheme.error
                             "Moderate" -> MaterialTheme.colorScheme.secondary
@@ -375,6 +361,7 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
                         },
                         shape = RoundedCornerShape(8.dp)
                     ) {
+                        // BETULKAN: Tukar .level jadi .difficulty
                         Text(trail.level, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -386,6 +373,7 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
                 Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        // BETULKAN: Tukar nama property .length dan .time mengikut model Room baru
                         InfoItem("DISTANCE", trail.length)
                         InfoItem("ELEVATION", trail.elevation)
                         InfoItem("EST. TIME", trail.time)
@@ -393,7 +381,6 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = {
-                            // UPDATE NI: Bagitahu ViewModel trail mana yang dipilih
                             viewModel.selectedTrail.value = trail
                             navController.navigate("details")
                         },
@@ -411,16 +398,8 @@ fun TrailFullCard(trail: Trail, navController: NavController, viewModel: TrailVi
 @Composable
 fun InfoItem(label: String, value: String) {
     Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold
-        )
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -429,7 +408,6 @@ fun BottomNavBar(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    // Gunakan Triple (Label, Icon, Route) supaya kod lebih bersih
     val navItems = listOf(
         Triple("Explore", Icons.Default.Search, "home"),
         Triple("Saved", Icons.Default.Favorite, "saved"),
@@ -439,7 +417,6 @@ fun BottomNavBar(navController: NavController) {
     )
 
     NavigationBar(
-        // Guna warna dari MaterialTheme secara dinamik
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 8.dp
     ) {
@@ -460,14 +437,7 @@ fun BottomNavBar(navController: NavController) {
                         fontWeight = if (currentRoute == route) FontWeight.Bold else FontWeight.Normal
                     )
                 },
-                icon = {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = label,
-                        modifier = Modifier.size(24.dp)
-                    )
-                },
-                // Semua warna ditarik dari MaterialTheme scheme
+                icon = { Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(24.dp)) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
                     selectedTextColor = MaterialTheme.colorScheme.primary,

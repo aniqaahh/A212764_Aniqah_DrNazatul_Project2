@@ -1,4 +1,4 @@
-package com.example.a212764_aniqah_drnazatul_project1
+package com.example.a212764_aniqah_drnazatul_lab5.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.a212764_aniqah_drnazatul_lab5.data.Trail
+import com.example.a212764_aniqah_drnazatul_lab5.data.TrailViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +51,6 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
                 }
             )
         },
-        // --- 1. BUTANG START (STICKY KAT BAWAH) ---
         bottomBar = {
             if (trail != null) {
                 Surface(
@@ -55,12 +58,9 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
                     shadowElevation = 12.dp,
                     color = MaterialTheme.colorScheme.surface
                 ) {
-                    // Dalam DetailScreen.kt (Cari butang Start Trail Navigation)
                     Button(
-                        onClick = {
-                            navController.navigate("navigation_screen")
-                        },
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        onClick = { navController.navigate("navigation_screen") },
+                        modifier = Modifier.fillMaxWidth().height(56.dp).padding(8.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null)
@@ -72,7 +72,10 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
         }
     ) { innerPadding ->
         if (trail != null) {
-            // Box ni penting untuk handle innerPadding supaya content tak kena tutup dek bottomBar
+
+            // --- KOD BARU: Ambil data review dari Room secara Live ---
+            val roomReviews by viewModel.getReviewsFromRoom(trail.id).collectAsState(initial = emptyList())
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -81,7 +84,7 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()) // HIDUPKAN SCROLL
+                        .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                 ) {
                     // --- GAMBAR UTAMA ---
@@ -129,7 +132,7 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // --- INFO CARDS GRID (Difficulty, Distance, etc.) ---
+                    // --- INFO CARDS GRID ---
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         InfoCard("Difficulty", trail.level, Icons.Default.Terrain, Modifier.weight(1f))
                         InfoCard("Distance", trail.length, Icons.Default.DirectionsWalk, Modifier.weight(1f))
@@ -140,7 +143,7 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
                         InfoCard("Est. Time", trail.time, Icons.Default.Timer, Modifier.weight(1f))
                     }
 
-                    // --- 2. SECTION ABOUT ---
+                    // --- SECTION ABOUT ---
                     Spacer(modifier = Modifier.height(32.dp))
                     Text(
                         "About this trail",
@@ -156,7 +159,7 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    // --- 3. SECTION FACILITIES ---
+                    // --- SECTION FACILITIES ---
                     Spacer(modifier = Modifier.height(32.dp))
                     Text(
                         "Facilities & Highlights",
@@ -176,8 +179,7 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
 
                     Spacer(modifier = Modifier.height(40.dp))
 
-                    // --- 4. SECTION REVIEWS ---
-                    Spacer(modifier = Modifier.height(32.dp))
+                    // --- SECTION REVIEWS ---
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -188,7 +190,6 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        // Butang "Write" sekarang duduk sebelah tajuk section
                         TextButton(onClick = { navController.navigate("reviews_write") }) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(4.dp))
@@ -198,23 +199,36 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Tukar daripada viewModel.reviews kepada trail.reviews
-                    if (trail.reviews.isEmpty()) {
-                        // ... kod No reviews yet awak ...
+                    // --- UPDATE: Papar dari roomReviews jika ada data di Room ---
+                    if (roomReviews.isEmpty() && trail.reviews.isEmpty()) {
+                        Text(
+                            text = "No reviews yet. Be the first to review!",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 16.dp)
+                        )
                     } else {
-                        // Ambil reviews dari objek trail itu sendiri
-                        // Dalam DetailScreen.kt
+                        // 1. Papar data kekal dari Room Database
+                        roomReviews.forEach { reviewItem ->
+                            ReviewItem(
+                                author = reviewItem.userName,
+                                text = reviewItem.comment,
+                                rating = reviewItem.rating
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
+                        // 2. Papar data mock lama (Project 1) jika ada
                         trail.reviews.forEach { reviewItem ->
-                            // reviewItem.user ambil nama, reviewItem.msg ambil komen
                             ReviewItem(
                                 author = reviewItem.username,
-                                text = reviewItem.comment // atau reviewItem.msg (ikut data class awak)
+                                text = reviewItem.comment,
+                                rating = reviewItem.rating
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
 
-                    // SPACER EXTRA: Supaya content tak kena tutup dengan sticky button
                     Spacer(modifier = Modifier.height(100.dp))
                 }
             }
@@ -222,9 +236,9 @@ fun DetailScreen(navController: NavController, trail: Trail?, viewModel: TrailVi
     }
 }
 
-// --- COMPOSABLE BARU UNTUK SETIAP REVIEW ---
+// --- UPDATE: Ditambah parameter author & rating supaya paparan lengkap ---
 @Composable
-fun ReviewItem(text: String) {
+fun ReviewItem(author: String, text: String, rating: Float) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -248,8 +262,8 @@ fun ReviewItem(text: String) {
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-                Text("Hiker Community", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                Text("Just now", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = author, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Rating: $rating ⭐", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(text = text, style = MaterialTheme.typography.bodyMedium)
             }
