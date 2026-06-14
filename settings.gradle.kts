@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "A212764_Aniqah_DrNazatul_Lab5"
+rootProject.name = "A212764_Aniqah_DrNazatul_Project2"
 include(":app")
  
