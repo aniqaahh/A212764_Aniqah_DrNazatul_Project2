@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "787838754080",
+    "project_id": "trailfinder-25cde",
+    "storage_bucket": "trailfinder-25cde.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:787838754080:android:35944a9bdc48e651500b45",
+        "android_client_info": {
+          "package_name": "com.example.a212764_aniqah_drnazatul_project2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfFUkDj6AXtm3P-2I9LP2lMEZwGOO9608"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
